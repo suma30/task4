@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task 4 - Full Project Implementation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f7f7f7;
+        }
+
+        header {
+            background-color: #222;
+            color: #fff;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #222;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        section {
+            background-color: #fff;
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Portfolio styles */
+        .portfolio-item {
+            margin-bottom: 15px;
+        }
+
+        /* To-Do App */
+        #todo-input {
+            width: 70%;
+            padding: 10px;
+            margin-right: 10px;
+        }
+        #add-task {
+            padding: 10px 15px;
+        }
+        #tasks {
+            list-style-type: none;
+            padding: 0;
+            margin-top: 10px;
+        }
+        #tasks li {
+            padding: 8px;
+            background-color: #f0f0f0;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 5px;
+        }
+        #tasks li button {
+            background-color: red;
+            color: #fff;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        /* Product Listing */
+        .product {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 10px;
+            width: 150px;
+            text-align: center;
+        }
+
+        .products-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        select {
+            padding: 5px;
+            margin-right: 10px;
+        }
+
+        @media(max-width: 600px){
+            .products-container {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Task 4 - Full Project Implementation</h1>
+    </header>
+
+    <!-- Portfolio Section -->
+    <section>
+        <h2>Portfolio</h2>
+        <div class="portfolio-item">
+            <h3>About Me</h3>
+            <p>Web developer with skills in HTML, CSS, and JavaScript. Passionate about building responsive and interactive web projects.</p>
+        </div>
+        <div class="portfolio-item">
+            <h3>Projects</h3>
+            <p>Portfolio Website, To-Do App, Product Listing Page with Filters.</p>
+        </div>
+        <div class="portfolio-item">
+            <h3>Contact</h3>
+            <p>Email: example@email.com | Phone: 1234567890</p>
+        </div>
+    </section>
+
+    <!-- To-Do App Section -->
+    <section>
+        <h2>To-Do List</h2>
+        <input type="text" id="todo-input" placeholder="Add a new task...">
+        <button id="add-task">Add</button>
+        <ul id="tasks"></ul>
+    </section>
+
+    <!-- Product Listing Section -->
+    <section>
+        <h2>Product Listing</h2>
+        <label>Filter by category:</label>
+        <select id="filter-category">
+            <option value="all">All</option>
+            <option value="electronics">Electronics</option>
+            <option value="fashion">Fashion</option>
+        </select>
+
+        <label>Sort by price:</label>
+        <select id="sort-price">
+            <option value="none">None</option>
+            <option value="low">Low to High</option>
+            <option value="high">High to Low</option>
+        </select>
+
+        <div class="products-container" id="products-container"></div>
+    </section>
+
+    <script>
+        // ====== To-Do App ======
+        const todoInput = document.getElementById('todo-input');
+        const addTaskBtn = document.getElementById('add-task');
+        const tasksList = document.getElementById('tasks');
+
+        function loadTasks() {
+            const tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+            tasksList.innerHTML = '';
+            tasks.forEach((task, index) => {
+                const li = document.createElement('li');
+                li.textContent = task;
+                const delBtn = document.createElement('button');
+                delBtn.textContent = 'Delete';
+                delBtn.onclick = () => deleteTask(index);
+                li.appendChild(delBtn);
+                tasksList.appendChild(li);
+            });
+        }
+
+        function addTask() {
+            const task = todoInput.value.trim();
+            if(task){
+                const tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+                tasks.push(task);
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+                todoInput.value = '';
+                loadTasks();
+            }
+        }
+
+        function deleteTask(index) {
+            const tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+            tasks.splice(index,1);
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            loadTasks();
+        }
+
+        addTaskBtn.addEventListener('click', addTask);
+        window.onload = loadTasks;
+
+        // ====== Product Listing ======
+        const products = [
+            {name:'Laptop', category:'electronics', price:800},
+            {name:'Smartphone', category:'electronics', price:500},
+            {name:'T-shirt', category:'fashion', price:20},
+            {name:'Jeans', category:'fashion', price:40},
+            {name:'Headphones', category:'electronics', price:100}
+        ];
+
+        const productsContainer = document.getElementById('products-container');
+        const filterCategory = document.getElementById('filter-category');
+        const sortPrice = document.getElementById('sort-price');
+
+        function displayProducts(list){
+            productsContainer.innerHTML = '';
+            list.forEach(prod => {
+                const div = document.createElement('div');
+                div.className = 'product';
+                div.innerHTML = `<h4>${prod.name}</h4>
+                                 <p>Category: ${prod.category}</p>
+                                 <p>Price: $${prod.price}</p>`;
+                productsContainer.appendChild(div);
+            });
+        }
+
+        function updateProducts(){
+            let filtered = products.filter(p => filterCategory.value==='all'?true:p.category===filterCategory.value);
+            if(sortPrice.value==='low') filtered.sort((a,b)=>a.price-b.price);
+            if(sortPrice.value==='high') filtered.sort((a,b)=>b.price-a.price);
+            displayProducts(filtered);
+        }
+
+        filterCategory.addEventListener('change', updateProducts);
+        sortPrice.addEventListener('change', updateProducts);
+        window.onload = updateProducts;
+    </script>
+
+</body>
+</html>
